@@ -109,3 +109,191 @@ x_dT = √( 4·ε_s·φ_fp / (e·N_a) )     (식10.5에 φ_s=2φ_fp 대입)
 ---
 
 ## ⬜ 다음: slide 11 ~ (공핍폭 정리 → 예제① x_dT 계산 → φms/평탄대/문턱전압/C-V)
+
+
+---
+---
+
+# 📙 CH11 + 보강자료: 단채널 효과 & Subthreshold Swing & Body Effect
+
+> 이 파트는 기말 실제 출제 범위와 직결됨. 출처 라벨:
+> - **[PPT]** = 원본 강의 슬라이드에 그대로 있음 (암기 필수)
+> - **[보강]** = 교수님 보강 PDF(SCE_Neamen, Body Effect, 동작원리-III)에 있음 (암기 필수)
+> - **[배경]** = 조교/보충 설명 (알아두면 좋음)
+>
+> 표기: LaTeX 금지, Unicode 평문.
+
+---
+
+## A. Subthreshold Swing (SS) — 문제 1의 출처
+
+### 핵심 공식 [보강: 동작원리-III, Eq. 3.37]
+```
+S = (d log₁₀ I_ds / dV_g)⁻¹ = 2.3·m·(kT/q) = 2.3·(kT/q)·(1 + C_dm/C_ox)
+```
+- 2.3 = ln(10). 정의: **드레인 전류를 한 decade 바꾸는 데 필요한 게이트 전압**(단위 mV/dec).
+- m = body-effect coefficient(이상계수) = 1 + C_dm/C_ox.
+
+### 계면트랩 포함 [보강, Eq. 3.37 확장]
+```
+m = 1 + (C_dm + C_it)/C_ox,     C_it = q²·D_it
+S = 2.3·(kT/q)·[1 + (C_dm + q²·D_it)/C_ox]
+D_it 역산: D_it = (C_ox/q²)·[S/(2.3kT/q) − 1] − C_dm/q²
+```
+- 문제에서 "계면 트랩 무시" → C_it=0 → 윗줄(1 + C_dm/C_ox)만 사용.
+
+### 300 K 수치 암기표 [보강 슬라이드 표 그대로]
+```
+kT/q = 25.9 mV,  2.3×25.9 ≈ 60 mV/dec (이상적 하한, m=1)
+m = 1.0 → 59.6 mV/dec
+m = 1.2 → 71.5 mV/dec
+m = 1.5 → 89.4 mV/dec
+실제 소자: 70~100 mV/dec
+```
+- **Boltzmann tyranny(열적 한계)**: 기존 MOSFET은 60 mV/dec보다 가파를 수 없음.
+
+### ★ 문제 1 풀이 (C_dm/C_ox = 0.3, 계면트랩 무시)
+```
+S = 59.6 × (1 + 0.3) = 59.6 × 1.3 ≈ 77.4 mV/dec   → 정답 ③
+```
+(보기 59.6/71.5/89.4가 위 암기표의 m=1.0/1.2/1.5와 그대로 일치 — 함정 보기)
+
+---
+
+## B. 네 가지 단채널·비이상 효과 [보강: SCE_Neamen] — Summary 표 (암기)
+
+| Effect | 원인 | 핵심 관계 | 대책 |
+|--------|------|-----------|------|
+| **V_T roll-off** | S/D 접합의 공핍 전하 공유 | ΔV_T ∝ −(eN_a·x_dT/C_ox)(r_j/L) | 얇은 t_ox, 얕은 r_j |
+| **DIBL** | V_DS가 소스 장벽을 저하 | DIBL = −ΔV_T/ΔV_DS | Halo/pocket, 채널 도핑 |
+| **Punch-through** | S/D 공핍층 병합 | x_dS + x_dD ≈ L | Anti-PT 주입, 고농도 기판 |
+| **Surface scattering** | 수직 전계 → 계면 산란 | μ_eff ∝ E_eff^(−1/3) | 계면 품질, E_eff 관리 |
+
+**공통 뿌리**: 전부 "게이트의 채널 정전기 제어력 상실". scale length λ 대비 L이 작을수록 악화. FinFET·GAA는 게이트가 채널을 둘러싸 λ를 줄여 구조적으로 완화.
+
+### B-1. Charge Sharing (사다리꼴 모델) → V_T roll-off
+- 장채널 기준: 공핍 전하를 **게이트가 전부 지지**한다고 가정.
+  ```
+  V_T = V_FB + 2φ_fp + |Q'_SD(max)|/C_ox
+  x_dT = (4·ε_s·φ_fp / (e·N_a))^(1/2)
+  ```
+- 단채널: S/D의 n⁺p 접합 공핍층이 채널 아래 공핍 전하 일부를 **'공유'**.
+  → 게이트가 책임지는 전하는 사다리꼴 영역뿐 → |Q'_SD|↓ → 같은 반전 조건을 더 낮은 V_G에서 달성 = **V_T 감소(roll-off)**.
+- 판단 기준: 공유 비율 (L+L')/2L 이 1에 가까우면 장채널. 작아질수록 roll-off 커짐.
+
+### B-2. ΔV_T 유도 결과식 [보강 유도 = CH11 Example 11.3]
+```
+ΔV_T = −(e·N_a·x_dT / C_ox)·[ 1 − (L+L')/(2L) ]
+     = −(e·N_a·x_dT / C_ox)·(r_j/L)·[ √(1 + 2x_dT/r_j) − 1 ]
+```
+- **ΔV_T ∝ 1/L** : L을 절반으로 줄이면 roll-off 약 2배.
+- **ΔV_T ∝ 1/C_ox ∝ t_ox** : 산화막 박막화가 가장 직접적 대책.
+- **r_j↓ → a↓** : 얕은 S/D 접합(LDD/extension)이 필요한 이유.
+
+### B-3. V_T roll-off 수치표 (Si 300K, Na=1e17, x_dT=0.103μm, r_j=0.3μm) [보강]
+ΔV_T (mV), 식으로 직접 계산:
+```
+ L(μm) | tox 5nm | 10nm | 20nm
+  2.0   |  −11    | −21  | −43
+  1.0   |  −21    | −43  | −85
+  0.5   |  −43    | −85  | −170
+  0.3   |  −71    | −142 | −283
+  0.2   | −106    | −213 | −425
+```
+→ 같은 L이라도 t_ox 두꺼울수록, L 짧을수록 |ΔV_T| 급증.
+
+### B-4. DIBL — 문제 3의 핵심
+- 정의: **DIBL = −ΔV_T/ΔV_DS = (V_T,lin − V_T,sat)/(V_DS,sat − V_DS,lin)** [mV/V]
+- 물리: 소스-채널 전위장벽 Φ_B가 전자 주입을 막는데, 단채널에서 드레인 전계가 장벽 정점까지 침투 → Φ_B 저하 → 같은 V_GS에서 I_D 증가(subthreshold에서 지수적).
+- [보강 그래프] 장채널(L=8λ) ΔΦ_B=15 mV vs 단채널(L=2.5λ) ΔΦ_B=176 mV. 단채널 log I_D–V_GS에서 DIBL ≈ 153 mV/V.
+- **지문 특징: S(기울기)는 유지 + log I_D–V_GS 곡선이 통째로 평행 이동(V_T↓)**.
+- Punch-through는 DIBL의 극한(장벽 소멸).
+
+### ★ 문제 3 풀이
+subthreshold 전류식 [PPT CH11 식 11.1]:
+```
+I_D(sub) ∝ exp(eV_GS/kT) · [1 − exp(−eV_DS/kT)]
+```
+- exp(eV_GS/kT) 항 → log I_D vs V_GS 기울기 = S.
+- [1 − exp(−eV_DS/kT)] 항 → V_DS가 kT/e의 몇 배 넘으면 전류는 V_DS에 무관(장채널 정상).
+- **L=0.35μm에서 V_DS 올렸더니 S는 유지된 채 곡선 평행 이동 = DIBL** → 정답 ②.
+- (오답) S 크게 열화·게이트 제어 상실 = punchthrough. 곡선 평행이동≠CLM(CLM은 포화 출력저항 현상).
+
+### B-5. Punch-through [보강]
+```
+V_pt ≈ (eN_a/2ε_s)·(L − x_dS)² − V_bi      (one-sided n⁺p 접합 근사)
+x_d(V) = [2ε_s(V_bi+V)/(eN_a)]^(1/2),   x_dS + x_dD(V_DS) ≈ L 일 때 병합
+```
+- 예: Na=1e16, L=1μm, V_bi≈0.9V, x_dS=0.34μm → V_pt ≈ 2.46 V.
+- V_DS>V_pt: 게이트 제어 밖 벌크 경로로 전류, I_D–V_DS가 초선형 상승, 게이트로 끌 수 없음.
+- 포화영역 'soft breakdown'처럼 보이므로 avalanche·snapback과 구분.
+- 대책: punch-through stop(anti-PT) 주입, halo/pocket 주입, 얕은 접합.
+
+### B-6. Surface Scattering & Mobility Degradation [보강] — 문제 2 배경
+```
+유효 수직 전계:  E_eff = (1/ε_s)·(|Q'_SD(max)| + (1/2)|Q'_n|)
+유효 이동도(경험식): μ_eff = μ_0·(E_eff/E_0)^(−1/3)   (universal curve)
+```
+- 저전계: 계면 전하 Coulomb 산란 지배 / 중간: 포논 산란 μ_eff∝E_eff^(−1/3) / 고전계: 계면 거칠기 산란 지배 → 급격 감소.
+- V_GS↑ → E_eff↑ → 반전층이 계면에 압착 → 산란↑ → 이동도↓ → g_m 포화·감소. 스케일링으로 E_eff 커질수록 심화.
+
+---
+
+## C. Velocity Saturation — 문제 2
+
+### 장채널(constant mobility) vs 속도포화 [배경 + PPT 동작원리]
+| | 속도 모델 | Q_inv | I_Dsat | (V_GS−V_T) 차수 |
+|---|---|---|---|---|
+| 장채널 | v = μ·E (전압 비례) | ∝(V_GS−V_T) | (W/2L)·μ·C_ox·(V_GS−V_T)² | 2차 |
+| 속도포화 | v = v_sat (상수) | ∝(V_GS−V_T) | W·v_sat·C_ox·(V_GS−V_T) | 1차(선형) |
+
+- 통합: μ_eff = μ_0 / (1 + E/E_sat), E_sat = v_sat/μ_0.
+  - E≪E_sat → μ_0 회복(2차). E≫E_sat → v_sat(1차).
+- 속도포화에서 V_Dsat은 장채널 (V_GS−V_T)보다 **작고**, 같은 V_GS에서 I_Dsat도 장채널보다 **작다**.
+
+### ★ 문제 2 풀이: 정답 ③
+I_Dsat ≈ W·v_sat·C_ox·(V_GS−V_T−V_Dsat), (V_GS−V_T)에 대략 선형 비례. (나머지 보기는 전부 장채널·반대 서술)
+
+---
+
+## D. 문제 4 — 단채널 억제 기법 trade-off (틀린 것: ②)
+- ① body 도핑↑ → punchthrough 억제 O, 단 V_T도 상승. (맞음)
+- ② body 도핑↑ → **이온화 불순물 산란 증가 → 이동도 감소**. ("산란 줄어 이동도 증가"는 반대 = 틀림 = 정답)
+- ③ Halo(pocket) 도핑 → V_T roll-off 반대 방향으로 상쇄. (맞음)
+- ④ Halo → 접합 공핍폭↓ → 측벽 접합용량 C_SB,C_DB 증가. (맞음)
+- ⑤ LDD → 드레인 근처 최대 전계↓(hot-carrier 억제), 단 직렬저항 추가. (맞음)
+
+**[보강 LDD 그래프]**: Conventional 대비 LDD는 Si-SiO₂ 계면 최대 전계를 크게 낮춤(피크 완만).
+
+---
+
+## E. 문제 5 — GIDL (정답 ③ = ㄱ,ㄴ,ㄷ 옳음 / ㄹ 틀림)
+- ㄱ. 게이트-드레인 중첩부 **band-to-band tunneling**으로 발생. (옳음)
+- ㄴ. 산화막 얇을수록·V_DS 클수록 증가. (옳음 — 전계↑→밴드 굽힘↑)
+- ㄷ. 중첩 영역 현상이라 게이트 길이에 거의 무관. (옳음 — 채널 길이 효과 아님)
+- ㄹ. "동작전압 ~1V로 낮아지며 GIDL 더 심각." → **틀림**. GIDL은 드레인 고전압·off상태 누설. V_DD↓ → 드레인 전계↓ → GIDL은 오히려 **감소**. 인과가 반대.
+> 주의: GIDL은 원본 CH11 PPT에 전용 슬라이드가 없음(보강/배경 영역). 암기 포인트는 위 ㄱㄴㄷ.
+
+---
+
+## F. Body (Back-Bias) Effect [보강: Body Effect PDF]
+
+### 핵심 식
+```
+V_th = V_FB + 2φ_F + √(2q·ε_si·N_A·(2φ_F + V_SB)) / C_ox
+ΔV_th = V_th − V_th0 = γ·[ √(2φ_F + V_SB) − √(2φ_F) ]
+body-effect 계수 γ = √(2q·ε_si·N_A) / C_ox   [단위 V^(1/2)]
+민감도 dV_th/dV_SB = γ / [2√(2φ_F + V_SB)] = C_dep/C_ox = m − 1
+```
+- N_A↑ → γ ∝ √N_A 증가. t_ox↑ → γ ∝ t_ox 증가. (고도핑·후막 산화막일수록 body effect 큼)
+- 계산 예: N_A=1e17, t_ox=10nm → 2φ_F≈0.84V, γ≈0.53 V^(1/2).
+
+### RBB / FBB 비교 (NMOS, p-body)
+| 구분 | V_BS | W_dep,Q_dep | V_th | SCE/DIBL | SS | 제약 |
+|------|------|-------------|------|----------|----|----|
+| RBB | <0 | 증가 | ↑(√,포화형) | 악화 | 소폭 개선 | 접합 누설·GIDL |
+| 기준 | 0 | − | V_th0 | − | − | − |
+| FBB | >0 | 감소 | ↓(변화율 큼) | 완화 | 소폭 악화 | 접합 턴온 ~0.5V, 래치업 |
+- PMOS(n-well): 극성 반전 — V_BS>0→|V_th|↑(RBB), V_BS<0→|V_th|↓(FBB).
+- 핵심: 같은 |ΔV_BS|라도 FBB쪽 ΔV_th가 크지만 사용 범위 좁고, RBB는 범위 넓지만 효율 점차 감소.
+- 회로: Stacked NMOS(NAND 등) 아래→위 트랜지스터는 V_SB 커져 V_th 상승 / Pass transistor는 V_SB로 구동력 손실.
